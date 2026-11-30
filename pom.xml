@@ -44,7 +44,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.6.8</logback.version>
         <!-- Testing -->
-        <junit.version>5.14.4</junit.version>
+        <junit.version>5.14.5</junit.version>
         <mockito.version>5.25.0</mockito.version>
         <testcontainers.version>1.21.4</testcontainers.version>
         <!-- HTTP Client -->
@@ -75,10 +75,10 @@
         <javax-activation.version>1.2.0</javax-activation.version>
         <hibernate-validator.version>8.0.6.Final</hibernate-validator.version>
         <!-- JWT Support -->
-        <nimbus-jose-jwt.version>10.10</nimbus-jose-jwt.version>
+        <nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
         <io-jsonwebtoken.version>0.13.0</io-jsonwebtoken.version>
         <mysql.version>9.7.0</mysql.version>
-        <aws-sdk.version>2.59.10</aws-sdk.version>
+        <aws-sdk.version>2.59.12</aws-sdk.version>
         <camel.version>4.22.2</camel.version>
         <lombok.version>1.18.48</lombok.version>
         <!-- Bouncy Castle FIPS — versions managed manually; excluded from automated updates -->
