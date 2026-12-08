@@ -315,4 +315,68 @@
         <cve>CVE-2026-47886</cve>
         <cve>CVE-2026-47889</cve>
     </suppress>
+    <suppress until="2027-02-07Z">
+        <notes><![CDATA[
+        swagger-ui 5.36.0 (org.webjars:swagger-ui) includes DOMPurify 3.4.17 in two files:
+        swagger-ui-bundle.js and swagger-ui-es-bundle.js.
+
+        THE CVES
+        Both CVEs are bypasses of the DOMPurify option SAFE_FOR_TEMPLATES:
+          - CVE-2026-144292 (GHSA-hrxw-jjj6-2g2j, High). DOMPurify 3.5.0 has the fix.
+          - CVE-2026-140391 (GHSA-qm7q-q8h9-jg8q, Medium). DOMPurify 3.4.18 has the fix.
+        An attack is possible only when these two conditions are true:
+          - The application calls DOMPurify.sanitize() with SAFE_FOR_TEMPLATES: true.
+          - A client-side template engine compiles the sanitized output again.
+
+        WHY AN UPGRADE IS NOT POSSIBLE
+        No swagger-ui release has the fix. On 2026-12-07, 5.36.0 is the latest version on npm
+        and on Maven Central. Its bundles contain DOMPurify 3.4.17. The pull request
+        swagger-api/swagger-ui#11171 changes DOMPurify to 3.5.0, but it is not merged.
+        springdoc 3.2.1 is the latest springdoc version. Thus, a springdoc upgrade does not help.
+
+        WHY SWAGGER UI IS NOT VULNERABLE
+        We examined the 5.36.0 bundles. Swagger UI calls DOMPurify at one location only:
+          sanitize(s, {ADD_ATTR:["target"], FORBID_TAGS:["style","form"], ALLOW_DATA_ATTR, FORBID_ATTR})
+        This call does not set SAFE_FOR_TEMPLATES. The call also removes the <form> tag, which
+        CVE-2026-144292 uses. React shows the result with dangerouslySetInnerHTML. No template
+        engine compiles the result.
+
+        IZGW-HUB
+        izgw-hub declares springdoc-openapi-starter-webmvc-ui directly. It serves the default
+        Swagger UI at /swagger/ui.html, with no changes. Its springdoc configuration does not set
+        query-config-enabled, and the default value is false. Thus, a ?url= parameter cannot load
+        a different OpenAPI document. The UI shows only the document that izgw-hub makes from its
+        own annotations. AccessControlValve (izgw-core) gives access to /swagger/* only to users
+        with the ADMIN role, and the server requires a client certificate (client-auth: need).
+
+        IZGW-TRANSFORM
+        izgw-transform gets springdoc-openapi-starter-webmvc-ui through izgw-core. It serves the
+        default Swagger UI at /swagger/ui.html, with no changes. Its springdoc configuration does
+        not set query-config-enabled. Thus, a ?url= parameter cannot load a different OpenAPI
+        document. The UI shows only the document that izgw-transform makes from its own
+        annotations. AccessControlService.checkSwaggerAccess gives access to /swagger/* only to
+        users with the ADMIN role.
+
+        izgw-transform has a matching suppression for the two CVEs. On 2026-12-07, the matching
+        suppression in izgw-hub lists only CVE-2026-144292.
+
+        IZGW-BOM
+        Swagger UI does not operate in this repository. The validation module only gives the
+        scanner real JAR files to examine.
+
+        CAUTION: Do not let this suppression expire without a decision. CVE-2026-144292 is High.
+        After 2027-02-07, the scan fails at the --failOnCVSS 7 gate. The nightly job then opens
+        no pull request, and publish.yml stops the deployment to GitHub Packages.
+
+        ON EXPIRY
+          1. If a swagger-ui release contains DOMPurify 3.5.0 or later, set swagger-ui.version
+             to that release. Then remove this suppression.
+          2. If no swagger-ui release has the fix, examine the CVEs again. Then extend the date.
+
+        Expires 2027-02-07. Added: 2026-12-07 (IGDD-4016)
+        ]]></notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
+        <cve>CVE-2026-144292</cve>
+        <cve>CVE-2026-140391</cve>
+    </suppress>
 </suppressions>
