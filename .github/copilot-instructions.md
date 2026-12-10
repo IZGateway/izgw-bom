@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This is the single instruction file for AI coding agents (Claude Code and GitHub Copilot) in this repository. `.github/copilot-instructions.md` is an exact copy, kept for Copilot clients that do not read `CLAUDE.md`. Edit only this file, then run `cp CLAUDE.md .github/copilot-instructions.md`. A CI check fails the pull request if the two differ.
+This is the single instruction file for AI coding agents (Claude Code and GitHub Copilot) in this repository. `.github/copilot-instructions.md` is an exact copy, kept for Copilot clients that do not read `CLAUDE.md`. Edit only the root `CLAUDE.md` (never the copy), then run `cp CLAUDE.md .github/copilot-instructions.md`. A CI check fails the pull request if the two differ.
 
 `izgw-bom` (`gov.cdc.izgw:izgw-bom`, packaging `pom`) manages the dependency versions for the IZ Gateway Java projects. It is published to GitHub Packages. It is a BOM and also the Maven **parent**: `izgw-core`, `izgw-hub`, `izgw-transform` and `v2tofhir` declare it as `<parent>`, so they inherit both its `<dependencyManagement>` and its build configuration. It imports the Spring Boot 4, Spring Framework, Spring Security, OpenTelemetry and Jackson BOMs. `validation/` is a synthetic project (`pom.xml` plus the one marker class `BomValidation.java`) that CI uses to resolve and CVE-scan every managed version. It is never published.
 
