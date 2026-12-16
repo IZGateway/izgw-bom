@@ -83,8 +83,8 @@
         <lombok.version>1.18.48</lombok.version>
         <!-- Bouncy Castle FIPS — versions managed manually; excluded from automated updates -->
         <bc-fips.version>2.1.3</bc-fips.version>
-        <bcpkix-fips.version>2.1.9</bcpkix-fips.version>
-        <bctls-fips.version>2.1.20</bctls-fips.version>
+        <bcpkix-fips.version>2.1.13</bcpkix-fips.version>
+        <bctls-fips.version>2.1.25</bctls-fips.version>
         <!-- IP Address parsing -->
         <ipaddress.version>5.6.2</ipaddress.version>
         <!-- Maven plugin versions -->
