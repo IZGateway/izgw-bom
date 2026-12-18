@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2026-12-18
+
+### Changes
+- ci: stop downloading Maven from Maven Central ([#247](https://github.com/IZGateway/izgw-bom/pull/247))
+- chore: Bump bcpkix-fips and bctls-fips ([#245](https://github.com/IZGateway/izgw-bom/pull/245))
+- IGDD-2347: Consolidate agent instructions into root CLAUDE.md ([#242](https://github.com/IZGateway/izgw-bom/pull/242))
+- IGDD-4016: suppress DOMPurify CVEs bundled in swagger-ui 5.36.0 ([#239](https://github.com/IZGateway/izgw-bom/pull/239))
+
 ## [1.19.0] - 2026-11-25
 
 ### Changes
