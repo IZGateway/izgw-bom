@@ -1,3 +1,14 @@
+# Spec: Version Qualifier Filtering
+
+## Purpose
+
+Defines how the Maven Versions Plugin ignores pre-release versions (RC, alpha, beta,
+milestone, SNAPSHOT, CR) through `versions-rules.xml`, so that the dependency-update
+automation proposes only stable releases. It works alongside the artifact-level
+exclusions in `automation-exclusions.txt`.
+
+## Requirements
+
 ### Requirement: Pre-release version exclusion rules file
 The project SHALL include a Maven Versions Plugin rules XML file at `versions-rules.xml` (project root, co-located with `automation-exclusions.txt`) that defines global `ignoreVersion` patterns for pre-release version qualifiers. The rules file SHALL use the Maven Versions Plugin `ruleset` XML schema and contain regex-based ignore patterns covering at minimum the following qualifier families: RC, alpha, beta, milestone (M), SNAPSHOT, and CR (candidate release). All patterns SHALL be case-insensitive.
 

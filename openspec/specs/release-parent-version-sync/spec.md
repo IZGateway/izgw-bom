@@ -1,3 +1,13 @@
+# Spec: Release Parent Version Sync
+
+## Purpose
+
+Defines how the release workflows keep the `<parent><version>` in `validation/pom.xml`
+in step with the root `pom.xml` version. The validation project is not a reactor module,
+so the release-version and next-snapshot steps must set it explicitly and verify the result.
+
+## Requirements
+
 ### Requirement: Release-version step synchronizes validation pom parent
 
 After the release-version preparation step in either the standard or hotfix release workflow, `validation/pom.xml`'s `<parent><version>` SHALL equal the release version passed to the workflow, and the resulting commit SHALL include both `pom.xml` and `validation/pom.xml` in its diff.
