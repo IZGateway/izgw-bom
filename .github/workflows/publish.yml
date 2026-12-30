@@ -26,93 +26,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6
+      # JDK, Maven and ~/.m2/settings.xml come from the shared action (IGDD-4053). Maven is
+      # restored from the Actions cache, or downloaded from archive.apache.org with a
+      # checksum check; it is never downloaded from Maven Central.
+      # maven-servers: "github" is the deploy target (distributionManagement) and
+      # "github-bom" is the repository the pom resolves from.
+      # TEST PIN: the commit of izg-dependency-scripts PR #15. Change to @v1 before merge.
+      - name: Set up Java, Maven and GitHub Packages access
+        uses: IZGateway/izg-dependency-scripts/.github/actions/setup-izg-maven@d78d4c5ada57ba6e09c7940f74eb2af1bbf2a62b
         with:
-          java-version: "21"
-          distribution: "temurin"
-          cache: maven
-          server-id: github
-
-      # Maven comes from the Actions cache. On a cache miss it is downloaded from
-      # archive.apache.org (not Maven Central, which answers HTTP 429 to shared runner
-      # addresses), with retries, and checked against Apache's SHA-512 checksum.
-      # Interim copy of the setup-izg-maven action in izg-dependency-scripts (IGDD-4053):
-      # replace these steps with that action when it is released.
-      # No restore-keys: another Maven version must not match.
-      - name: Restore Maven 3.9.14 from cache
-        id: maven-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/.izg-maven/apache-maven-3.9.14
-          key: izg-maven-${{ runner.os }}-3.9.14
-
-      - name: Download and verify Maven 3.9.14
-        if: steps.maven-cache.outputs.cache-hit != 'true'
-        env:
-          MAVEN_VERSION: "3.9.14"
-        run: |
-          set -euo pipefail
-          archive="apache-maven-${MAVEN_VERSION}-bin.tar.gz"
-          base="https://archive.apache.org/dist/maven/maven-${MAVEN_VERSION%%.*}/${MAVEN_VERSION}/binaries"
-          work="$(mktemp -d "${RUNNER_TEMP}/izg-maven.XXXXXX")"
-
-          fetch() {
-            echo "Downloading $1"
-            if ! curl --fail --silent --show-error --location \
-                --retry 5 --retry-all-errors --retry-max-time 300 \
-                --connect-timeout 20 --max-time 120 \
-                --output "$2" "$1"; then
-              echo "::error::Maven download failed after retries: $1"
-              exit 1
-            fi
-          }
-          fetch "${base}/${archive}" "${work}/${archive}"
-          fetch "${base}/${archive}.sha512" "${work}/${archive}.sha512"
-
-          # Apache's .sha512 file holds the bare hash (some releases add a file name after it).
-          expected="$(awk '{print tolower($1); exit}' "${work}/${archive}.sha512")"
-          actual="$(sha512sum "${work}/${archive}" | awk '{print tolower($1)}')"
-          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
-            echo "::error::SHA-512 mismatch for Maven ${MAVEN_VERSION}. Expected '${expected}', got '${actual}'."
-            exit 1
-          fi
-          echo "SHA-512 verified for ${archive}"
-
-          mkdir -p "$HOME/.izg-maven"
-          tar -xzf "${work}/${archive}" -C "$HOME/.izg-maven"
-
-      # Saved here, right after the checksum passes, and not at the end of the job: a job
-      # that fails later (for example on the CVE gate) still leaves the cache filled.
-      - name: Save Maven 3.9.14 to cache
-        if: steps.maven-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.izg-maven/apache-maven-3.9.14
-          key: ${{ steps.maven-cache.outputs.cache-primary-key }}
-
-      - name: Add Maven 3.9.14 to PATH
-        run: echo "$HOME/.izg-maven/apache-maven-3.9.14/bin" >> "$GITHUB_PATH"
-
-      - name: Configure Maven authentication
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<EOF
-          <settings>
-            <servers>
-              <server>
-                <id>github</id>
-                <username>${{ github.actor }}</username>
-                <password>${{ secrets.GITHUB_TOKEN }}</password>
-              </server>
-              <server>
-                <id>github-bom</id>
-                <username>${{ github.actor }}</username>
-                <password>${{ secrets.GITHUB_TOKEN }}</password>
-              </server>
-            </servers>
-          </settings>
-          EOF
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          maven-servers: github github-bom
+          maven-version: ${{ vars.MAVEN_VERSION }}
 
       - name: Validate POM is well-formed
         run: mvn -B validate
